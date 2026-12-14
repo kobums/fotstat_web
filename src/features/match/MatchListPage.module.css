@@ -11,12 +11,7 @@
 }
 
 .sectionTitle {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: var(--text-sec);
-  margin-bottom: var(--sp-2);
-  text-transform: uppercase;
+  composes: sectionTitle from "../../styles/shared.module.css";
 }
 
 .more {

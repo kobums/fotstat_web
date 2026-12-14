@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
-import Button from "../../components/Button/Button";
 import Modal from "../../components/Modal/Modal";
 import Select from "../../components/Select/Select";
 import TextField from "../../components/TextField/TextField";
 import DatePicker from "../../components/DatePicker/DatePicker";
 import type { Injury, Player } from "../../core/api/types";
 import { dayOf, today } from "../../lib/date";
+import FormActions from "../shared/FormActions";
 import { useEntityForm } from "../shared/useEntityForm";
 import {
   useCreateInjury,
@@ -150,21 +150,13 @@ export default function InjuryFormModal({
 
         {error && <div className={styles.error}>{error}</div>}
 
-        <div className={styles.actions}>
-          <Button type="submit" loading={pending}>
-            {editing ? "저장" : "등록"}
-          </Button>
-          {editing && (
-            <button
-              type="button"
-              className={styles.delete}
-              onClick={onDelete}
-              disabled={del.isPending}
-            >
-              부상 기록 삭제
-            </button>
-          )}
-        </div>
+        <FormActions
+          editing={editing}
+          pending={pending}
+          deleteLabel="부상 기록 삭제"
+          onDelete={onDelete}
+          deleting={del.isPending}
+        />
       </form>
     </Modal>
   );

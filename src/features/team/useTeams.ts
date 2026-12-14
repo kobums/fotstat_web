@@ -18,7 +18,7 @@ export function useCreateTeam() {
   const userId = user?.id ?? 0;
   return useInvalidatingMutation(
     (vars: { name: string; duration?: number }) =>
-      teamApi.create(userId, vars.name, vars.duration),
+      teamApi.create({ user: userId, name: vars.name, duration: vars.duration }),
     { invalidate: () => [qk.teams(userId)] },
   );
 }

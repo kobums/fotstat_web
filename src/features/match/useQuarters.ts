@@ -1,4 +1,4 @@
-import { quarterApi } from "../../core/api/endpoints";
+import { quarterApi, type QuarterInput } from "../../core/api/endpoints";
 import { qk } from "../../lib/queryKeys";
 import { useEntityQuery, useInvalidatingMutation } from "../../lib/queryFactory";
 
@@ -8,7 +8,7 @@ export function useQuarters(matchId: number) {
 
 export function useCreateQuarter(matchId: number) {
   return useInvalidatingMutation(
-    (input: { number: number; duration: number }) =>
+    (input: Omit<QuarterInput, "match">) =>
       quarterApi.create({ match: matchId, ...input }),
     { invalidate: () => [qk.quarters(matchId)] },
   );

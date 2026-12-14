@@ -8,34 +8,32 @@ export function parseMatchDate(value: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function pad(n: number): string {
+/** Zero-pad to two digits ("7" -> "07"). */
+export function pad(n: number): string {
   return String(n).padStart(2, "0");
+}
+
+/** (year, 0-indexed month, day) -> "YYYY-MM-DD". Single source of the
+ *  day-key shape shared by the API helpers below and the calendar widgets. */
+export function ymd(year: number, monthIndex: number, day: number): string {
+  return `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
 }
 
 /** Date -> "YYYY-MM-DD HH:mm:ss" for the API (seconds zeroed). */
 export function toApiDate(d: Date): string {
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
-    `${pad(d.getHours())}:${pad(d.getMinutes())}:00`
-  );
+  return `${dayKey(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 }
 
 /** Like toApiDate but keeps real seconds. Used as the upcoming/past boundary:
  *  match dates are stored with :00 seconds, so a seconds-precise "now" can't
  *  equal any match date and land it in both lists. */
 export function toApiDateSeconds(d: Date): string {
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
-    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-  );
+  return `${dayKey(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
 /** Date -> "YYYY-MM-DDTHH:mm" for datetime-local inputs. */
 function dateToInputValue(d: Date): string {
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T` +
-    `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  );
+  return `${dayKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** "YYYY-MM-DD HH:mm:ss" -> "YYYY-MM-DDTHH:mm" for datetime-local inputs. */
@@ -100,13 +98,12 @@ export function dayOf(date: string | null | undefined): string {
 /** "YYYY-MM-DD HH:mm:ss" -> local "YYYY-MM-DD" (calendar day key). */
 export function toDayKey(apiDate: string): string {
   const d = parseMatchDate(apiDate);
-  if (!d) return "";
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return d ? dayKey(d) : "";
 }
 
 /** Date -> local "YYYY-MM-DD". */
 export function dayKey(d: Date): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return ymd(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
 /** Today as local "YYYY-MM-DD". toISOString() 기반은 UTC라 KST 오전 9시 전에 어제가 된다. */
@@ -127,7 +124,7 @@ export function shortDay(date?: string | null): string {
 
 /** First day of `d`'s month as "YYYY-MM-01". */
 export function monthStartKey(d: Date): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
+  return ymd(d.getFullYear(), d.getMonth(), 1);
 }
 
 /** Completed years from a "YYYY-MM-DD" birthdate to today, or null if blank/invalid. */

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
-import Button from "../../components/Button/Button";
 import Modal from "../../components/Modal/Modal";
 import DateTimePicker from "../../components/DateTimePicker/DateTimePicker";
 import type { Training } from "../../core/api/types";
 import { fromInputValue, nowInputValue, toInputValue } from "../../lib/date";
+import FormActions from "../shared/FormActions";
 import { useEntityForm } from "../shared/useEntityForm";
 import {
   useCreateTraining,
@@ -58,21 +58,13 @@ export default function TrainingFormModal({ teamId, training, onClose }: Props) 
 
         {error && <div className={styles.error}>{error}</div>}
 
-        <div className={styles.actions}>
-          <Button type="submit" loading={pending}>
-            {editing ? "저장" : "등록"}
-          </Button>
-          {editing && (
-            <button
-              type="button"
-              className={styles.delete}
-              onClick={onDelete}
-              disabled={del.isPending}
-            >
-              훈련 삭제
-            </button>
-          )}
-        </div>
+        <FormActions
+          editing={editing}
+          pending={pending}
+          deleteLabel="훈련 삭제"
+          onDelete={onDelete}
+          deleting={del.isPending}
+        />
       </form>
     </Modal>
   );

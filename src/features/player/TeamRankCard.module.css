@@ -16,11 +16,7 @@
 }
 
 .title {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-sec);
+  composes: cardTitle from "../../styles/shared.module.css";
 }
 
 /* 합계 | 경기당 — fotmob "합계 | 90분당" 세그먼트 */
