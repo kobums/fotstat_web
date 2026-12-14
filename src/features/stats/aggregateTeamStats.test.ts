@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   aggregateTeamStats,
-  matchMinutes,
   playerMatchIds,
 } from "./aggregateTeamStats";
 import type { MatchRecord, Player, Quarter } from "../../core/api/types";
@@ -113,8 +112,8 @@ describe("aggregateTeamStats", () => {
   });
 });
 
-// 경기기록표(matchRecordSheet)의 '총 경기수'·'총 경기시간'이 공유하는 헬퍼.
-describe("playerMatchIds / matchMinutes", () => {
+// 선수별 출전 경기 집합 — aggregateTeamStats 의 games 와 같은 기준.
+describe("playerMatchIds", () => {
   const quarters: Quarter[] = [
     quarter({ id: 11, match: 100, duration: 45 }),
     quarter({ id: 12, match: 100, duration: 45 }),
@@ -136,22 +135,6 @@ describe("playerMatchIds / matchMinutes", () => {
     expect([...(m.get(1) ?? [])]).toEqual([100]);
     expect([...(m.get(2) ?? [])].sort()).toEqual([100, 200]);
     expect(m.get(3)).toBeUndefined(); // unknown quarter -> no credit
-  });
-
-  it("sums quarter durations per match", () => {
-    const mm = matchMinutes(quarters);
-    expect(mm.get(100)).toBe(90);
-    expect(mm.get(200)).toBe(30);
-  });
-
-  it("combines into per-player total match minutes (경기기록표 '총 경기시간')", () => {
-    const ids = playerMatchIds(quarters, records);
-    const mm = matchMinutes(quarters);
-    const total = (pid: number) =>
-      [...(ids.get(pid) ?? [])].reduce((s, m) => s + (mm.get(m) ?? 0), 0);
-    expect(total(1)).toBe(90); // 경기 100만
-    expect(total(2)).toBe(120); // 90 + 30
-    expect(total(3)).toBe(0);
   });
 
   it("stays consistent with aggregateTeamStats games count", () => {

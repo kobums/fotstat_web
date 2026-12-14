@@ -53,15 +53,6 @@ export function playerMatchIds(
   return byPlayer;
 }
 
-/** 경기별 총 시간(쿼터 duration 합). */
-export function matchMinutes(allQuarters: Quarter[]): Map<number, number> {
-  const byMatch = new Map<number, number>();
-  allQuarters.forEach((q) => {
-    byMatch.set(q.match, (byMatch.get(q.match) ?? 0) + q.duration);
-  });
-  return byMatch;
-}
-
 export interface TeamStatsAggregate {
   matchCount: number;
   totalGoal: number;
