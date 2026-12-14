@@ -5,6 +5,8 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
+import { dayKey, ymd } from "../../lib/date";
+import { WEEKDAYS, monthCells, monthOf, shiftMonth } from "./calendarMonth";
 import styles from "./CalendarGrid.module.css";
 
 interface Props {
@@ -16,38 +18,21 @@ interface Props {
   max?: string;
 }
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-const pad = (n: number) => String(n).padStart(2, "0");
-const ymd = (y: number, m: number, d: number) =>
-  `${y}-${pad(m + 1)}-${pad(d)}`;
-
 /** Reusable month calendar: any day selectable (subject to min/max). The day
  *  keys are "YYYY-MM-DD" strings, which compare lexicographically by date. */
 export default function CalendarGrid({ selected, onSelect, min, max }: Props) {
   const today = useMemo(() => new Date(), []);
   const [view, setView] = useState(() => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(selected);
-    return m
-      ? { year: +m[1], month: +m[2] - 1 }
-      : { year: today.getFullYear(), month: today.getMonth() };
+    return m ? { year: +m[1], month: +m[2] - 1 } : monthOf(today);
   });
 
-  const cells = useMemo(() => {
-    const first = new Date(view.year, view.month, 1).getDay();
-    const days = new Date(view.year, view.month + 1, 0).getDate();
-    const out: (number | null)[] = [];
-    for (let i = 0; i < first; i++) out.push(null);
-    for (let d = 1; d <= days; d++) out.push(d);
-    return out;
-  }, [view]);
+  const cells = useMemo(() => monthCells(view), [view]);
 
-  const todayStr = ymd(today.getFullYear(), today.getMonth(), today.getDate());
+  const todayStr = dayKey(today);
 
-  function shiftMonth(delta: number) {
-    setView((v) => {
-      const m = v.month + delta;
-      return { year: v.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 };
-    });
+  function moveMonth(delta: number) {
+    setView((v) => shiftMonth(v, delta));
   }
 
   function shiftYear(delta: number) {
@@ -69,7 +54,7 @@ export default function CalendarGrid({ selected, onSelect, min, max }: Props) {
           <button
             type="button"
             className={styles.nav}
-            onClick={() => shiftMonth(-1)}
+            onClick={() => moveMonth(-1)}
             aria-label="이전 달"
           >
             <ChevronLeft size={18} />
@@ -82,7 +67,7 @@ export default function CalendarGrid({ selected, onSelect, min, max }: Props) {
           <button
             type="button"
             className={styles.nav}
-            onClick={() => shiftMonth(1)}
+            onClick={() => moveMonth(1)}
             aria-label="다음 달"
           >
             <ChevronRight size={18} />

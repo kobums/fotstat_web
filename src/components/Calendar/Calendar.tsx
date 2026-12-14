@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { dayKey, ymd } from "../../lib/date";
+import { WEEKDAYS, monthCells, monthOf, shiftMonth } from "./calendarMonth";
 import styles from "./Calendar.module.css";
 
 export interface DayMatch {
@@ -24,12 +26,6 @@ interface Props {
   onSelect: (date: string) => void;
 }
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-
-function ymd(y: number, m: number, d: number): string {
-  return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-}
-
 export default function Calendar({
   marked,
   info,
@@ -39,27 +35,14 @@ export default function Calendar({
   onSelect,
 }: Props) {
   const today = useMemo(() => new Date(), []);
-  const [view, setView] = useState(() => ({
-    year: today.getFullYear(),
-    month: today.getMonth(),
-  }));
+  const [view, setView] = useState(() => monthOf(today));
 
-  const cells = useMemo(() => {
-    const first = new Date(view.year, view.month, 1).getDay();
-    const days = new Date(view.year, view.month + 1, 0).getDate();
-    const out: (number | null)[] = [];
-    for (let i = 0; i < first; i++) out.push(null);
-    for (let d = 1; d <= days; d++) out.push(d);
-    return out;
-  }, [view]);
+  const cells = useMemo(() => monthCells(view), [view]);
 
-  const todayStr = ymd(today.getFullYear(), today.getMonth(), today.getDate());
+  const todayStr = dayKey(today);
 
   function shift(delta: number) {
-    setView((v) => {
-      const m = v.month + delta;
-      return { year: v.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 };
-    });
+    setView((v) => shiftMonth(v, delta));
   }
 
   return (

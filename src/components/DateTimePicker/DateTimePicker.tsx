@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import CalendarGrid from "../Calendar/CalendarGrid";
 import Select from "../Select/Select";
+import { pad, ymd } from "../../lib/date";
 import styles from "./DateTimePicker.module.css";
 
 interface Props {
@@ -10,8 +11,6 @@ interface Props {
   /** Minute granularity for the time selector. */
   minuteStep?: number;
 }
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 interface Parts {
   year: number;
@@ -43,7 +42,7 @@ function parse(value: string): Parts {
 }
 
 function compose(p: Parts): string {
-  return `${p.year}-${pad(p.month + 1)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+  return `${ymd(p.year, p.month, p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
 }
 
 export default function DateTimePicker({
@@ -52,7 +51,7 @@ export default function DateTimePicker({
   minuteStep = 10,
 }: Props) {
   const parts = parse(value);
-  const selectedDate = `${parts.year}-${pad(parts.month + 1)}-${pad(parts.day)}`;
+  const selectedDate = ymd(parts.year, parts.month, parts.day);
 
   function handleDate(date: string) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
