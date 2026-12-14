@@ -1,5 +1,7 @@
 // Typed endpoint functions grouped by domain.
 // List calls unwrap to T[]; single calls to T; mutations return CodeResponse.
+// Mutation bodies are typed by an exported `XxxInput` interface per domain;
+// updates take `XxxInput & { id: number }`.
 
 import { api, ApiError } from "./client";
 import type {
@@ -47,6 +49,13 @@ export const authApi = {
 
 // ---- Team ----
 
+export interface TeamInput {
+  user: number;
+  name: string;
+  /** 쿼터 기본 시간(분). 생성 시 0/미지정이면 보내지 않아 서버 기본값을 쓴다. */
+  duration?: number;
+}
+
 export const teamApi = {
   list: (userId: number, signal?: AbortSignal) =>
     api
@@ -54,9 +63,9 @@ export const teamApi = {
       .then(items),
   read: (id: number, signal?: AbortSignal) =>
     api.get<ItemResponse<Team>>(`/team/${id}`, undefined, signal).then((r) => r.item),
-  create: (userId: number, name: string, duration?: number) =>
-    api.post<CodeResponse>("/team", { user: userId, name, ...(duration ? { duration } : {}) }),
-  update: (team: Pick<Team, "id" | "user" | "name" | "duration">) =>
+  create: ({ duration, ...team }: TeamInput) =>
+    api.post<CodeResponse>("/team", { ...team, ...(duration ? { duration } : {}) }),
+  update: (team: TeamInput & { id: number }) =>
     api.put<CodeResponse>("/team", team),
   remove: (id: number) => api.del<CodeResponse>("/team", { id }),
 };
@@ -103,6 +112,13 @@ export const playerApi = {
 
 // ---- Match ----
 
+export interface MatchInput {
+  team: number;
+  awayname: string;
+  /** "YYYY-MM-DD HH:mm:ss" */
+  matchdate: string;
+}
+
 export interface MatchListParams {
   startmatchdate?: string;
   endmatchdate?: string;
@@ -124,22 +140,27 @@ export const matchApi = {
     api
       .get<ItemResponse<Match>>(`/match/${id}`, undefined, signal)
       .then((r) => r.item),
-  create: (input: { team: number; awayname: string; matchdate: string }) =>
-    api.post<CodeResponse>("/match", input),
-  update: (match: { id: number; team: number; awayname: string; matchdate: string }) =>
+  create: (input: MatchInput) => api.post<CodeResponse>("/match", input),
+  update: (match: MatchInput & { id: number }) =>
     api.put<CodeResponse>("/match", match),
   remove: (id: number) => api.del<CodeResponse>("/match", { id }),
 };
 
 // ---- Quarter ----
 
+export interface QuarterInput {
+  match: number;
+  number: number;
+  /** 쿼터 시간(분). */
+  duration: number;
+}
+
 export const quarterApi = {
   list: (matchId: number, signal?: AbortSignal) =>
     api
       .get<ItemsResponse<Quarter>>("/quarter", { match: matchId }, signal)
       .then(items),
-  create: (input: { match: number; number: number; duration: number }) =>
-    api.post<CodeResponse>("/quarter", input),
+  create: (input: QuarterInput) => api.post<CodeResponse>("/quarter", input),
   updateAwaygoals: (id: number, awaygoals: number) =>
     api.put<CodeResponse>("/quarter/awaygoals", { id, awaygoals }),
   remove: (id: number) => api.del<CodeResponse>("/quarter", { id }),
@@ -147,28 +168,29 @@ export const quarterApi = {
 
 // ---- Record ----
 
+/** 선수 한 명의 쿼터 기록 수치 — 생성·수치 수정이 공유한다. */
+export interface RecordStats {
+  min: number;
+  goal: number;
+  assist: number;
+  yellowcard: number;
+  redcard: number;
+}
+
+export interface RecordInput extends RecordStats {
+  quarter: number;
+  player: number;
+}
+
 export const recordApi = {
   list: (quarterId: number, signal?: AbortSignal) =>
     api
       .get<ItemsResponse<MatchRecord>>("/record", { quarter: quarterId }, signal)
       .then(items),
-  create: (input: {
-    quarter: number;
-    player: number;
-    min: number;
-    goal: number;
-    assist: number;
-    yellowcard: number;
-    redcard: number;
-  }) => api.post<CodeResponse>("/record", input),
-  updateStats: (input: {
-    id: number;
-    min: number;
-    goal: number;
-    assist: number;
-    yellowcard: number;
-    redcard: number;
-  }) => api.put<CodeResponse>("/record/stats", input),
+  create: (input: RecordInput) => api.post<CodeResponse>("/record", input),
+  /** 수치만 갱신 — 쿼터·선수는 바꾸지 않는다. */
+  updateStats: (input: RecordStats & { id: number }) =>
+    api.put<CodeResponse>("/record/stats", input),
   remove: (id: number) => api.del<CodeResponse>("/record", { id }),
 };
 

@@ -1,4 +1,8 @@
-import { recordApi } from "../../core/api/endpoints";
+import {
+  recordApi,
+  type RecordInput,
+  type RecordStats,
+} from "../../core/api/endpoints";
 import { qk } from "../../lib/queryKeys";
 import { useEntityQuery, useInvalidatingMutation } from "../../lib/queryFactory";
 
@@ -8,28 +12,15 @@ export function useRecords(quarterId: number) {
 
 export function useCreateRecord(quarterId: number) {
   return useInvalidatingMutation(
-    (input: {
-      player: number;
-      min: number;
-      goal: number;
-      assist: number;
-      yellowcard: number;
-      redcard: number;
-    }) => recordApi.create({ quarter: quarterId, ...input }),
+    (input: Omit<RecordInput, "quarter">) =>
+      recordApi.create({ quarter: quarterId, ...input }),
     { invalidate: () => [qk.records(quarterId)] },
   );
 }
 
 export function useUpdateRecord(quarterId: number) {
   return useInvalidatingMutation(
-    (input: {
-      id: number;
-      min: number;
-      goal: number;
-      assist: number;
-      yellowcard: number;
-      redcard: number;
-    }) => recordApi.updateStats(input),
+    (input: RecordStats & { id: number }) => recordApi.updateStats(input),
     { invalidate: () => [qk.records(quarterId)] },
   );
 }

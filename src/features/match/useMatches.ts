@@ -1,8 +1,13 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { matchApi } from "../../core/api/endpoints";
+import { matchApi, type MatchInput } from "../../core/api/endpoints";
 import { qk } from "../../lib/queryKeys";
 import { useEntityQuery, useInvalidatingMutation } from "../../lib/queryFactory";
 
+/** 통계·홈 집계용 전체 목록 — 페이지 없이 한 번에 받는 상한. */
+const ALL_PAGE_SIZE = 500;
+/** 예정 경기 — 적은 수라 페이지 없이 받는 상한. */
+const UPCOMING_PAGE_SIZE = 100;
+/** 지난 경기 무한 스크롤 한 페이지. */
 const PAST_PAGE_SIZE = 20;
 
 /** All matches (used by stats/home aggregation). */
@@ -10,7 +15,7 @@ export function useMatches(teamId: number) {
   return useQuery({
     queryKey: qk.matches(teamId),
     queryFn: ({ signal }) =>
-      matchApi.list(teamId, { pagesize: 500 }, signal).then((r) => r.matches),
+      matchApi.list(teamId, { pagesize: ALL_PAGE_SIZE }, signal).then((r) => r.matches),
     enabled: teamId > 0,
   });
 }
@@ -23,7 +28,7 @@ export function useUpcomingMatches(teamId: number, nowApi: string) {
       matchApi
         .list(
           teamId,
-          { startmatchdate: nowApi, orderby: "matchdate asc", pagesize: 100 },
+          { startmatchdate: nowApi, orderby: "matchdate asc", pagesize: UPCOMING_PAGE_SIZE },
           signal,
         )
         .then((r) => r.matches),
@@ -59,12 +64,6 @@ export function usePastMatchesInfinite(teamId: number, nowApi: string) {
 
 export function useMatch(id: number) {
   return useEntityQuery(qk.match(id), matchApi.read, id);
-}
-
-interface MatchInput {
-  team: number;
-  awayname: string;
-  matchdate: string;
 }
 
 export function useCreateMatch(teamId: number) {
