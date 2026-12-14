@@ -36,12 +36,7 @@
 }
 
 .heading {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-sec);
-  margin-bottom: var(--sp-2);
+  composes: sectionTitle from "../../styles/shared.module.css";
 }
 
 .matches {

@@ -198,12 +198,7 @@
 }
 
 .sectionTitle {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-sec);
-  margin-bottom: var(--sp-2);
+  composes: groupTitle from "../../styles/shared.module.css";
 }
 
 .sideCard {
