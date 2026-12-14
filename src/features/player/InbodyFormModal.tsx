@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react";
-import Button from "../../components/Button/Button";
 import DatePicker from "../../components/DatePicker/DatePicker";
 import Modal from "../../components/Modal/Modal";
 import TextField from "../../components/TextField/TextField";
@@ -11,6 +10,7 @@ import {
   EMPTY_ROW,
   type InbodyRowDraft,
 } from "../../lib/inbody";
+import FormActions from "../shared/FormActions";
 import { useEntityForm } from "../shared/useEntityForm";
 import {
   useCreateInbody,
@@ -98,21 +98,13 @@ export default function InbodyFormModal({ teamId, playerId, inbody, onClose }: P
 
         {error && <div className={styles.error}>{error}</div>}
 
-        <div className={styles.actions}>
-          <Button type="submit" loading={pending}>
-            {editing ? "저장" : "등록"}
-          </Button>
-          {editing && (
-            <button
-              type="button"
-              className={styles.delete}
-              onClick={onDelete}
-              disabled={del.isPending}
-            >
-              측정 기록 삭제
-            </button>
-          )}
-        </div>
+        <FormActions
+          editing={editing}
+          pending={pending}
+          deleteLabel="측정 기록 삭제"
+          onDelete={onDelete}
+          deleting={del.isPending}
+        />
       </form>
     </Modal>
   );

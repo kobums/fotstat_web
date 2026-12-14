@@ -1,7 +1,5 @@
 .form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+  composes: form from "../../styles/shared.module.css";
 }
 
 .field {
