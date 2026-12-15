@@ -17,7 +17,6 @@ import type {
   Player,
   PlayerStatsResult,
   Quarter,
-  SignupResponse,
   Team,
   Training,
 } from "./types";
@@ -32,8 +31,9 @@ export const authApi = {
   loginEmail: (email: string, password: string) =>
     // 자격증명은 본문으로만 보낸다 (GET 쿼리스트링은 URL·로그에 남음)
     api.post<AuthResponse>("/jwt", { email, password }),
+  // 가입은 계정만 만들고 토큰을 주지 않는다({ code, id }). 세션은 이어서 loginEmail 로 받는다.
   register: (email: string, password: string, name: string) =>
-    api.post<SignupResponse>("/user", { email, password, name }),
+    api.post<CodeResponse>("/user", { email, password, name }),
   guest: () => api.post<AuthResponse>("/guest", {}),
   apple: (identityToken: string, authorizationCode?: string, name?: string) =>
     api.post<AuthResponse>("/apple-auth", {

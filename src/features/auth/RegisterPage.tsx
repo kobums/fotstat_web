@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import TextField from "../../components/TextField/TextField";
+import { ApiError } from "../../core/api/client";
 import { useAuth } from "../../core/auth/AuthContext";
+import { SIGNUP_LOGIN_FAILED, type LoginPageState } from "../../core/auth/errors";
 import { errorMessage } from "../../lib/notifyError";
 import AuthScreen from "./AuthScreen";
 import LegalNotice from "./LegalNotice";
@@ -25,6 +27,12 @@ export default function RegisterPage() {
       await register(email.trim(), password, name.trim());
       navigate("/myteam", { replace: true });
     } catch (err) {
+      if (err instanceof ApiError && err.code === SIGNUP_LOGIN_FAILED) {
+        // 계정은 만들어졌다. 여기 머물면 다시 눌러도 "email already in use" 뿐이니 로그인 화면으로 보낸다.
+        const state: LoginPageState = { email: email.trim(), notice: err.message };
+        navigate("/login", { replace: true, state });
+        return;
+      }
       setError(errorMessage(err, "회원가입에 실패했습니다."));
     } finally {
       setPending(false);

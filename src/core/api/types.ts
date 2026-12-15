@@ -199,13 +199,6 @@ export interface PlayerStatsResult {
   injuries: Injury[];
 }
 
-/** POST /api/user(가입) 응답. 계정만 만들고 토큰은 주지 않는다. */
-export interface SignupResponse {
-  code: "ok" | "error";
-  id?: number;
-  message?: string;
-}
-
 export interface AuthResponse {
   code: "ok" | "error";
   token?: string;

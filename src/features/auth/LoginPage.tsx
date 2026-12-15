@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import TextField from "../../components/TextField/TextField";
 import { useAuth } from "../../core/auth/AuthContext";
+import type { LoginPageState } from "../../core/auth/errors";
 import { errorMessage } from "../../lib/notifyError";
 import AuthScreen from "./AuthScreen";
 import LegalNotice from "./LegalNotice";
@@ -11,7 +12,9 @@ import styles from "./auth.module.css";
 export default function LoginPage() {
   const { loginEmail, loginGuest } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  // 가입은 됐는데 이어진 로그인만 실패해 가입 화면에서 넘어온 경우: 이메일을 채우고 안내를 보여 준다.
+  const from = (useLocation().state ?? {}) as LoginPageState;
+  const [email, setEmail] = useState(from.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<"email" | "guest" | null>(null);
@@ -61,6 +64,7 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        {from.notice && !error && <div className={styles.formNotice}>{from.notice}</div>}
         {error && <div className={styles.formError}>{error}</div>}
         <Button type="submit" loading={pending === "email"}>
           로그인
