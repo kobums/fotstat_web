@@ -78,9 +78,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuth],
   );
 
+  // POST /api/user 는 계정만 만들고 토큰을 주지 않는다. 이어서 로그인해 세션을 받는다(iOS 와 같은 흐름).
+  // 가입 응답을 그대로 applyAuth 에 넘기면 계정은 만들어졌는데 "로그인에 실패했습니다."가 떴다.
   const register = useCallback(
     async (email: string, password: string, name: string) => {
-      applyAuth(await authApi.register(email, password, name));
+      await authApi.register(email, password, name);
+      applyAuth(await authApi.loginEmail(email, password));
     },
     [applyAuth],
   );
