@@ -14,7 +14,7 @@ import {
   setToken,
 } from "../api/client";
 import { authApi } from "../api/endpoints";
-import { SIGNUP_LOGIN_FAILED } from "./errors";
+import { SignupLoginError } from "./errors";
 import type { AuthResponse, User } from "../api/types";
 
 const USER_KEY = "fotstat.user";
@@ -80,18 +80,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   // POST /api/user 는 계정만 만들고 토큰을 주지 않는다. 이어서 로그인해 세션을 받는다(iOS 와 같은 흐름).
-  // 로그인만 실패하면 계정은 이미 있으므로 SIGNUP_LOGIN_FAILED 로 구분해 가입 화면이 로그인 화면으로 안내하게 한다.
+  // 로그인만 실패하면 계정은 이미 있으므로 SignupLoginError 로 구분해 가입 화면이 로그인 화면으로 안내하게 한다.
   const register = useCallback(
     async (email: string, password: string, name: string) => {
       await authApi.register(email, password, name);
       try {
         applyAuth(await authApi.loginEmail(email, password));
       } catch (err) {
-        throw new ApiError(
-          "가입은 완료됐습니다. 로그인해 주세요.",
-          err instanceof ApiError ? err.status : 0,
-          SIGNUP_LOGIN_FAILED,
-        );
+        throw new SignupLoginError(err);
       }
     },
     [applyAuth],

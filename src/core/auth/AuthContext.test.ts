@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { server, API_BASE } from "../../test/server";
 import { ApiError } from "../api/client";
 import { AuthProvider, useAuth } from "./AuthContext";
-import { SIGNUP_LOGIN_FAILED } from "./errors";
+import { SIGNUP_LOGIN_FAILED, SignupLoginError } from "./errors";
 
 const USER = { id: 5, name: "새 사용자", email: "new@example.com" };
 
@@ -62,7 +62,7 @@ describe("AuthProvider.register", () => {
     expect(localStorage.getItem("fotstat.token")).toBeNull();
   });
 
-  it("가입은 됐는데 로그인만 실패하면 SIGNUP_LOGIN_FAILED 로 구분해 알린다", async () => {
+  it("가입은 됐는데 로그인만 실패하면 SignupLoginError 로 구분해 알린다", async () => {
     server.use(
       http.post(`${API_BASE}/user`, () => HttpResponse.json({ code: "ok", id: USER.id })),
       http.post(`${API_BASE}/jwt`, () => HttpResponse.json({ message: "boom" }, { status: 500 })),
@@ -71,9 +71,11 @@ describe("AuthProvider.register", () => {
 
     const error = await auth.current.register(USER.email, "secret-pw", USER.name).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ApiError);
-    expect((error as ApiError).code).toBe(SIGNUP_LOGIN_FAILED);
-    expect((error as ApiError).status).toBe(500);
+    expect(error).toBeInstanceOf(SignupLoginError);
+    expect((error as SignupLoginError).code).toBe(SIGNUP_LOGIN_FAILED);
+    expect((error as SignupLoginError).status).toBe(500);
+    // 원래 오류(로그인 500)는 cause 에 남는다
+    expect((error as SignupLoginError).cause).toBeInstanceOf(ApiError);
     expect(auth.current.user).toBeNull();
     expect(localStorage.getItem("fotstat.token")).toBeNull();
   });
